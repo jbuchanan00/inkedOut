@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inkedOut — Engineering Overview</title>
+<meta name="description" content="A social app built as a set of services: a Flutter client, a reactive Spring WebFlux edge, and Go services for posts, identity, media, and location.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap hero">
+    <span class="eyebrow">Solo engineer · product &amp; platform</span>
+    <h1>A social app I built and run as a <span class="grad">set of services</span>.</h1>
+    <p class="lede">
+      inkedOut is a social app I've been building and running on my own. The client is Flutter;
+      behind it are a handful of small services written in Go, Java, and TypeScript. This site is a
+      walkthrough of how it fits together, how it's deployed, and <strong>what I'd do differently</strong> next time.
+    </p>
+    <div class="pill-row">
+      <span class="pill"><b>Flutter</b> client</span>
+      <span class="pill"><b>SvelteKit</b> service</span>
+      <span class="pill"><b>Go</b> services</span>
+      <span class="pill"><b>Java 24</b> · Spring WebFlux</span>
+      <span class="pill"><b>gRPC</b> streaming</span>
+      <span class="pill"><b>PostgreSQL</b> + PostGIS</span>
+      <span class="pill"><b>Redis</b></span>
+      <span class="pill"><b>Docker</b> + CI</span>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="architecture.html">Explore the architecture →</a>
+      <a class="btn btn-ghost" href="demo.html">Watch the demo</a>
+      <a class="btn btn-ghost" href="reviewers.html">For reviewers</a>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">At a glance</span>
+      <h2>How the pieces fit together</h2>
+      <p>The app talks to one edge service, which calls the backend services it needs. Photos move over gRPC streams, and each service keeps its own database.</p>
+    </div>
+    <figure class="figure">
+      <img src="assets/architecture.svg" data-theme-src-light="assets/architecture.svg" data-theme-src-dark="assets/architecture-dark.svg" alt="Architecture diagram: the Flutter client Snek calls the Signal API (Spring WebFlux), which orchestrates core services Nectar (post metadata), Polvo (domain API), Poppy (media gateway) and Tortuga (image processing). Snek also streams media to Tortuga over gRPC. PostgreSQL/PostGIS, Redis and media volumes sit behind them; Google and Meta provide OAuth and Instagram APIs.">
+      <figcaption>Solid arrows are request flows; dashed lines are client-side OAuth/Instagram and direct gRPC media streaming. Each service owns its own data store.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Services</span>
+      <h2>Six independently deployable components</h2>
+      <p>Each one lives in its own repo with its own container and pipeline. Pick whichever is closest to the role you're hiring for.</p>
+    </div>
+    <div class="grid">
+      <a class="card" href="snek.html">
+        <h3>Snek <span class="tag">client</span></h3>
+        <p>Cross-platform client app. Typed API layer, gRPC media streaming, secure session handling.</p>
+        <div class="tech">Flutter · Dart · gRPC</div>
+        <span class="more">Read more →</span>
+      </a>
+      <a class="card" href="nectar.html">
+        <h3>Nectar <span class="tag">core</span></h3>
+        <p>Post-metadata service. Owns posts, tags, and feeds behind the edge.</p>
+        <div class="tech">SvelteKit · TypeScript · PostgreSQL</div>
+        <span class="more">Read more →</span>
+      </a>
+      <a class="card" href="signal.html">
+        <h3>Signal API <span class="tag">edge</span></h3>
+        <p>Reactive orchestration layer. Aggregates backend services behind one API and issues JWTs.</p>
+        <div class="tech">Java 24 · Spring WebFlux</div>
+        <span class="more">Read more →</span>
+      </a>
+      <a class="card" href="polvo.html">
+        <h3>Polvo <span class="tag">core</span></h3>
+        <p>Core domain API: identity, users, tags, links, location, and Instagram integration.</p>
+        <div class="tech">Go · sqlc · PostgreSQL + PostGIS</div>
+        <span class="more">Read more →</span>
+      </a>
+      <a class="card" href="poppy.html">
+        <h3>Poppy <span class="tag">media</span></h3>
+        <p>Media gateway. Bridges HTTP uploads to gRPC streams and handles Instagram media fetches.</p>
+        <div class="tech">Go · gRPC · protobuf</div>
+        <span class="more">Read more →</span>
+      </a>
+      <a class="card" href="tortuga.html">
+        <h3>Tortuga <span class="tag">media</span></h3>
+        <p>Streaming image ingestion. Validates and writes three size variants concurrently.</p>
+        <div class="tech">Go · gRPC · libvips</div>
+        <span class="more">Read more →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Highlights</span>
+      <h2>A few things worth calling out</h2>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Different tools for different jobs</h3>
+        <p>Go for the services that lean on concurrency, Java's reactive stack for the edge, SvelteKit for post metadata, and one Flutter codebase for the client.</p>
+      </div>
+      <div class="card">
+        <h3>Streaming photo uploads</h3>
+        <p>Photos arrive as gRPC streams and are written to three sizes at once. If any of the three fails, the partial files are cleaned up.</p>
+      </div>
+      <div class="card">
+        <h3>Location search</h3>
+        <p>Radius search runs on PostGIS with a spatial index, and Redis sits in front of the reads that repeat.</p>
+      </div>
+      <div class="card">
+        <h3>Actually deployed</h3>
+        <p>Containers, per-repo CI, versioned images, and a hosted alpha — plus a k6 load test for the upload path.</p>
+      </div>
+      <div class="card">
+        <h3>Run like a product</h3>
+        <p>I treat it as something to operate, not a demo: versioned releases, health checks, and load-tested targets.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Stack</span>
+      <h2>By the layer</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>Technology</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>Client</td><td>Flutter / Dart</td><td>Cross-platform app, gRPC media, navigation &amp; state</td></tr>
+          <tr><td>Edge</td><td>Java 24, Spring WebFlux</td><td>Reactive orchestration, aggregation, JWT</td></tr>
+          <tr><td>Services</td><td>Go (stdlib + gRPC), SvelteKit + TypeScript</td><td>Domain logic, post metadata, media &amp; images</td></tr>
+          <tr><td>Data</td><td>PostgreSQL, PostGIS, Redis</td><td>Per-service storage, spatial queries, caching</td></tr>
+          <tr><td>Transport</td><td>HTTP/JSON, gRPC streams, protobuf</td><td>Internal and client-facing communication</td></tr>
+          <tr><td>Delivery</td><td>Docker, Docker Compose, GitLab CI</td><td>Build, versioning, deployment</td></tr>
+          <tr><td>Quality</td><td>k6, Vitest, Go testing</td><td>Load testing and unit tests</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="note">
+      <p><strong>About this site.</strong> I'm building inkedOut as a business, so the code is private
+      for now. This site is here so anyone evaluating my work can see how I build. If you'd like to
+      look at the source or walk through it, see <a href="reviewers.html">For reviewers</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

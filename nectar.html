@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nectar (post metadata service) — inkedOut</title>
+<meta name="description" content="Nectar: a SvelteKit core service that owns post metadata — posts, tags, and feeds.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html" aria-current="page">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="services.html">Services</a> / Nectar</div>
+    <h1>Nectar <span class="tag">core</span></h1>
+    <p>A core service that owns post metadata — posts, tags, and feeds. It sits behind the edge service and serves the data the clients read.</p>
+    <div class="pill-row">
+      <span class="pill">SvelteKit 2</span><span class="pill">Svelte 5</span><span class="pill">TypeScript</span>
+      <span class="pill">adapter-node</span><span class="pill">pg</span><span class="pill">Vitest</span>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <div class="note">
+      <p><strong>Status.</strong> Nectar was built under an earlier web-first assumption. As the product moved mobile-first its role shrank, and it's being consolidated into the Go backend, with a web client to follow. See <a href="engineering.html">Engineering → What I'd do differently</a>.</p>
+    </div>
+    <dl class="meta">
+      <dt>Role</dt><dd>Core service API — post metadata</dd>
+      <dt>Runtime</dt><dd>Node 22 (multi-stage container)</dd>
+      <dt>Framework</dt><dd>SvelteKit with the Node adapter</dd>
+      <dt>Data</dt><dd>PostgreSQL via a connection pool</dd>
+      <dt>Tests</dt><dd>Unit tests with Vitest</dd>
+    </dl>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Responsibilities</h2></div>
+    <ul class="clean">
+      <li><strong>Post management.</strong> Create and retrieve posts with their associated tags.</li>
+      <li><strong>Feeds.</strong> Serve a feed for a single user or several at once (e.g. followed accounts).</li>
+      <li><strong>Pagination.</strong> Feed endpoints accept page and page-size parameters so callers can page through results.</li>
+      <li><strong>Tag associations.</strong> Attach and read tags on posts.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Interface</h2><p>An internal HTTP API consumed by the edge service.</p></div>
+    <p class="lead-in">Nectar exposes a focused JSON API for creating posts, reading a single post or a paged feed, and fetching posts across users. Like every service here, it also exposes a health check for orchestration.</p>
+    <div class="note">
+      <p>Routes, methods, and payloads are deliberately not published. The interface is private and described here only at the level of what it enables.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Engineering notes</h2></div>
+    <ul class="clean">
+      <li><strong>It serves data, not screens.</strong> Nectar exposes an HTTP API to the edge; the UI lives in the client.</li>
+      <li><strong>Pooled connections.</strong> A single <code>pg</code> pool is reused across requests rather than opening a connection per call.</li>
+      <li><strong>Query shaping for feeds.</strong> Multi-user feed lookups are shaped to avoid a query-per-user pattern.</li>
+      <li><strong>Tests.</strong> Vitest covers the logic, so I can refactor without guessing.</li>
+      <li><strong>Deployable artifact.</strong> The Node adapter output runs as a small container behind the edge service.</li>
+    </ul>
+  </section>
+
+  <div class="wrap pager">
+    <a href="snek.html">← Snek</a>
+    <a href="signal.html">Signal API →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

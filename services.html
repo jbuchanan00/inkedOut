@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services — inkedOut</title>
+<meta name="description" content="The six independently deployable components of inkedOut: Snek, Nectar, Signal API, Polvo, Poppy, and Tortuga.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html" aria-current="page">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="index.html">Overview</a> / Services</div>
+    <h1>Services</h1>
+    <p>Each of these lives in its own repo with its own container and pipeline. Skim whichever is closest to the role you're hiring for.</p>
+  </div>
+
+  <section class="wrap">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Service</th><th>Role</th><th>Language / runtime</th><th>Transport</th><th>Data</th></tr></thead>
+        <tbody>
+          <tr><td><a href="snek.html">Snek</a></td><td>Cross-platform client</td><td>Flutter / Dart</td><td>HTTPS, gRPC</td><td>Device storage</td></tr>
+          <tr><td><a href="nectar.html">Nectar</a></td><td>Post metadata API</td><td>SvelteKit / TypeScript</td><td>HTTPS</td><td>PostgreSQL</td></tr>
+          <tr><td><a href="signal.html">Signal API</a></td><td>Edge / orchestration</td><td>Java 24 / Spring WebFlux</td><td>HTTPS</td><td>PostgreSQL</td></tr>
+          <tr><td><a href="polvo.html">Polvo</a></td><td>Core domain API</td><td>Go</td><td>HTTPS</td><td>PostgreSQL + PostGIS, Redis</td></tr>
+          <tr><td><a href="poppy.html">Poppy</a></td><td>Media gateway</td><td>Go</td><td>HTTPS → gRPC</td><td>—</td></tr>
+          <tr><td><a href="tortuga.html">Tortuga</a></td><td>Image processing</td><td>Go</td><td>gRPC streams</td><td>Media volumes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="grid">
+      <a class="card" href="snek.html">
+        <h3>Snek <span class="tag">client</span></h3>
+        <p>One Flutter codebase targeting iOS, Android, web, and desktop. Declarative routing, secure sessions, and gRPC media upload from the device.</p>
+        <div class="tech">Flutter · Dart · go_router · gRPC</div>
+      </a>
+      <a class="card" href="nectar.html">
+        <h3>Nectar <span class="tag">core</span></h3>
+        <p>Post-metadata service: posts, tags, and feeds, with unit tests.</p>
+        <div class="tech">SvelteKit · TypeScript · PostgreSQL · Vitest</div>
+      </a>
+      <a class="card" href="signal.html">
+        <h3>Signal API <span class="tag">edge</span></h3>
+        <p>Reactive edge service that aggregates backends, issues JWTs, and keeps client integration stable.</p>
+        <div class="tech">Java 24 · Spring WebFlux · JPA</div>
+      </a>
+      <a class="card" href="polvo.html">
+        <h3>Polvo <span class="tag">core</span></h3>
+        <p>Core domain API with compile-time-safe SQL, OAuth, and spatial search.</p>
+        <div class="tech">Go · sqlc · pgx · PostGIS · Redis</div>
+      </a>
+      <a class="card" href="poppy.html">
+        <h3>Poppy <span class="tag">media</span></h3>
+        <p>Media gateway that turns HTTP uploads into gRPC streams toward the image service.</p>
+        <div class="tech">Go · gRPC · protobuf</div>
+      </a>
+      <a class="card" href="tortuga.html">
+        <h3>Tortuga <span class="tag">media</span></h3>
+        <p>Streaming image ingestion and concurrent variant generation.</p>
+        <div class="tech">Go · gRPC · libvips</div>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

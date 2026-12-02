@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reliability &amp; load testing — inkedOut</title>
+<meta name="description" content="How inkedOut is load-tested: a k6 gRPC harness with latency, throughput, and error-rate thresholds.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html" aria-current="page">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="index.html">Overview</a> / Reliability</div>
+    <h1>Reliability &amp; load testing</h1>
+    <p>I wanted real numbers for the upload path, not guesses. It has a k6 test that streams actual images over gRPC and checks latency and error rate.</p>
+  </div>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Why load-test gRPC specifically</h2></div>
+    <p class="lead-in">Uploads are where concurrency, payload size, and backpressure all meet, and a plain HTTP check wouldn't touch any of that. k6 speaks gRPC, so the test opens a real client stream, pushes image bytes, and measures what happens.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>What the harness measures</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metric</th><th>Type</th><th>What it tells us</th><th>Threshold</th></tr></thead>
+        <tbody>
+          <tr><td><code>grpc_first_message_ms</code></td><td>Trend</td><td>Latency to first response — perceived speed.</td><td><code>p(95) &lt; 250ms</code></td></tr>
+          <tr><td><code>grpc_stream_duration_ms</code></td><td>Trend</td><td>Total time to complete a streamed upload.</td><td>tracked</td></tr>
+          <tr><td><code>grpc_messages_received</code></td><td>Counter</td><td>Confirms the full exchange completes.</td><td><code>count == expected</code></td></tr>
+          <tr><td><code>grpc_stream_errors</code></td><td>Rate</td><td>Fraction of streams that failed.</td><td><code>rate == 0</code></td></tr>
+          <tr><td><code>checks</code></td><td>Rate</td><td>All assertions held.</td><td><code>rate == 1</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <p>Thresholds make the test a gate, not a report: if p95 first-message latency creeps past 250&nbsp;ms or a single stream errors, the run fails.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Methodology</h2></div>
+    <ul class="clean">
+      <li><strong>Real payloads.</strong> The harness streams actual image files rather than synthetic bytes, so content sniffing and resizing are exercised.</li>
+      <li><strong>Device-like flow.</strong> It mirrors the client sequence — connect, open a stream, send chunks, await the status — against a configurable host so it can target local or the hosted alpha.</li>
+      <li><strong>Distributions, not averages.</strong> Latency is collected as a distribution with a p95 threshold, because an average hides the slow tail.</li>
+      <li><strong>Fail loudly.</strong> Error-rate and message-count thresholds catch both outright failures and silent truncation.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>How it stays up</h2></div>
+    <div class="grid">
+      <div class="card"><h3>Health everywhere</h3><p>Every service exposes a health endpoint so orchestration can tell liveness from mere process-existence.</p></div>
+      <div class="card"><h3>Clean failure</h3><p>The image service removes partial output on failure, so a failed upload never poisons storage.</p></div>
+      <div class="card"><h3>Bounded work</h3><p>Streaming and connection pooling keep memory and sockets bounded under load.</p></div>
+      <div class="card"><h3>Independent deployables</h3><p>Because services are separate containers, one can be restarted or scaled without taking down the others.</p></div>
+    </div>
+  </section>
+
+  <div class="wrap pager">
+    <a href="engineering.html">← Engineering</a>
+    <a href="infrastructure.html">Infrastructure →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

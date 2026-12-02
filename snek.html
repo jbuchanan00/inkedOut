@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snek (Flutter client) — inkedOut</title>
+<meta name="description" content="Snek: a cross-platform Flutter client with declarative routing, secure sessions, and gRPC media streaming.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html" aria-current="page">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="services.html">Services</a> / Snek</div>
+    <h1>Snek <span class="tag">client</span></h1>
+    <p>A single Flutter codebase that targets iOS, Android, web, and desktop. It talks to the platform over HTTPS and streams media to the backend with gRPC.</p>
+    <div class="pill-row">
+      <span class="pill">Flutter</span><span class="pill">Dart</span><span class="pill">go_router</span>
+      <span class="pill">provider</span><span class="pill">gRPC + protobuf</span><span class="pill">secure storage</span>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <dl class="meta">
+      <dt>Role</dt><dd>Client application (mobile + web + desktop)</dd>
+      <dt>Runtime</dt><dd>Flutter 3.44+ / Dart 3.12</dd>
+      <dt>Talks to</dt><dd>Signal API and Nectar over HTTPS; media gateway over gRPC</dd>
+      <dt>Contracts</dt><dd>Shared protobuf generated from the same definitions the Go services use</dd>
+    </dl>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Responsibilities</h2></div>
+    <ul class="clean">
+      <li><strong>Authentication &amp; sessions.</strong> Google sign-in and OAuth flows, with tokens held in platform secure storage.</li>
+      <li><strong>Feed browsing.</strong> Masonry and paginated feeds with infinite scroll and cached network images.</li>
+      <li><strong>Post creation.</strong> Multi-step composer, image picking and cropping, then upload.</li>
+      <li><strong>Media upload.</strong> Large media streamed to the backend rather than buffered entirely on device.</li>
+      <li><strong>Profile &amp; search.</strong> Artist discovery and profile management.</li>
+      <li><strong>Instagram sync.</strong> An in-app webview completes the provider handshake, and the backend imports posts.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Engineering notes</h2></div>
+    <ul class="clean">
+      <li><strong>Declarative navigation.</strong> <code>go_router</code> defines routes and guards in one place rather than scattering navigation calls through screens.</li>
+      <li><strong>Typed data layer.</strong> Repository classes wrap each backend area, so screens never build requests by hand.</li>
+      <li><strong>State via <code>provider</code>.</strong> Session and app state live in controllers that screens observe, keeping widget logic thin.</li>
+      <li><strong>Contracts generated once.</strong> Using the same protobuf files as the Go services avoids hand-written, drift-prone client models for media.</li>
+      <li><strong>No hardcoded endpoints.</strong> Environment-specific values are injected at build time as <code>dart-define</code> flags.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Build-time configuration</h2><p>Endpoints and provider identifiers are injected rather than committed.</p></div>
+<pre><code>flutter build apk \
+  --dart-define=SIGNAL_API=&lt;edge-host&gt; \
+  --dart-define=GRPC_HOST=&lt;media-host&gt; \
+  --dart-define=CDN_BASE=&lt;media-cdn&gt; \
+  --dart-define=GOOGLE_OAUTH_CLIENT_ID=&lt;client-id&gt;</code></pre>
+    <div class="note teal">
+      <p>Because the same protobuf contracts are compiled for Dart and Go, the media call signature is defined once. A change to the contract surfaces as a compile error on both sides, not a runtime surprise.</p>
+    </div>
+  </section>
+
+  <div class="wrap pager">
+    <a href="services.html">← All services</a>
+    <a href="nectar.html">Nectar →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

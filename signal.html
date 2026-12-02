@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal API (Spring WebFlux) — inkedOut</title>
+<meta name="description" content="Signal API: a reactive Java/Spring WebFlux edge service that orchestrates backend services and issues JWTs.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html" aria-current="page">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="services.html">Services</a> / Signal API</div>
+    <h1>Signal API <span class="tag">edge</span></h1>
+    <p>The client-facing edge service. It aggregates the backend services behind one API, handles authentication tokens, and keeps client integration stable as internals change.</p>
+    <div class="pill-row">
+      <span class="pill">Java 24</span><span class="pill">Spring Boot</span><span class="pill">WebFlux</span>
+      <span class="pill">Spring Data JPA</span><span class="pill">WebClient</span><span class="pill">JWT</span><span class="pill">PostgreSQL</span>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <dl class="meta">
+      <dt>Role</dt><dd>Edge / orchestration service (backend-for-frontend)</dd>
+      <dt>Runtime</dt><dd>Java 24, Spring Boot</dd>
+      <dt>Model</dt><dd>Reactive (WebFlux) — non-blocking request handling</dd>
+      <dt>Talks to</dt><dd>Polvo, Nectar, and Poppy</dd>
+      <dt>Data</dt><dd>Its own PostgreSQL database</dd>
+    </dl>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Responsibilities</h2></div>
+    <ul class="clean">
+      <li><strong>Aggregation.</strong> A single client request may touch several services; the edge fans out, merges, and returns one response.</li>
+      <li><strong>Authentication surface.</strong> Login and registration endpoints, plus issuing and validating JWTs for subsequent requests.</li>
+      <li><strong>Domain endpoints.</strong> Users, posts, locations, and search responses exposed to clients.</li>
+      <li><strong>Reporting &amp; logging.</strong> Records reports and activity against its own datastore.</li>
+      <li><strong>Integration boundary.</strong> Clients target the edge, so backend services can be refactored without breaking apps.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Service clients</h2><p>Each downstream service is wrapped in a dedicated client rather than called ad hoc.</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Client</th><th>Target</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><code>PolvoClient</code></td><td>Polvo (domain API)</td><td>Users, tags, links, locations</td></tr>
+          <tr><td><code>NectarClient</code></td><td>Nectar (post service)</td><td>Post metadata and feeds</td></tr>
+          <tr><td><code>PoppyClient</code></td><td>Poppy (media gateway)</td><td>Media upload and removal</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Engineering notes</h2></div>
+    <ul class="clean">
+      <li><strong>Reactive end to end.</strong> Handlers return reactive types and call downstream services with a non-blocking client, so slow backends don't tie up request threads.</li>
+      <li><strong>One shared HTTP client.</strong> A single pooled <code>WebClient</code> is reused instead of building a new one per request.</li>
+      <li><strong>DTO / domain separation.</strong> Request and response models are distinct from JPA entities, so the wire format isn't coupled to the schema.</li>
+      <li><strong>Token handling isolated.</strong> JWT creation and validation live in a helper, keeping controllers free of crypto details.</li>
+      <li><strong>I reviewed my own code.</strong> After the first version worked, I went back through the controllers and service clients, wrote up the problems I found, ranked them, and fixed them.</li>
+    </ul>
+    <div class="note">
+      <p><strong>Why it exists.</strong> Without the edge, every client would need to know every service's address, contract, and auth rules. Putting that in one place keeps the app simple and the backends free to change.</p>
+    </div>
+  </section>
+
+  <div class="wrap pager">
+    <a href="nectar.html">← Nectar</a>
+    <a href="polvo.html">Polvo →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

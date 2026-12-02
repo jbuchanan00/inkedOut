@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering decisions — inkedOut</title>
+<meta name="description" content="The main engineering decisions behind inkedOut and why I made them.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html">Services</a>
+      <a href="engineering.html" aria-current="page">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="index.html">Overview</a> / Engineering</div>
+    <h1>Engineering decisions</h1>
+    <p>These are the decisions that shaped inkedOut, and why I made them. Some are the ones I'd defend in an interview; a couple I'd do differently now.</p>
+  </div>
+
+  <section class="wrap">
+    <div class="grid">
+      <div class="card">
+        <h3>One language per job</h3>
+        <p>Go for the services that lean on concurrency, Java's reactive stack for the edge, SvelteKit for post metadata, and one Flutter codebase for the client.</p>
+      </div>
+      <div class="card">
+        <h3>A single edge service</h3>
+        <p>The client talks to one service instead of every backend. That keeps the app simple and lets me change the backends without shipping a client release.</p>
+      </div>
+      <div class="card">
+        <h3>gRPC for media, HTTP for the rest</h3>
+        <p>Photos go over typed gRPC streams because they're large and the contract is shared. Everything else is plain HTTP, which is easier to debug.</p>
+      </div>
+      <div class="card">
+        <h3>A database per service</h3>
+        <p>No service reads another's tables. They talk over APIs, so each schema can change on its own.</p>
+      </div>
+      <div class="card">
+        <h3>Cache and index where it matters</h3>
+        <p>Redis takes the repeated reads, and a PostGIS index keeps radius search fast instead of scanning the table.</p>
+      </div>
+      <div class="card">
+        <h3>Ship it</h3>
+        <p>Every service is containerised and released as a versioned image, and the upload path has a load test that has to pass.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Concurrency, concretely</h2><p>The image service is the clearest example.</p></div>
+    <p class="lead-in">Making the full, medium, and thumbnail versions are three independent jobs, so they run at the same time. One incoming stream feeds three writers, and each reports back over a channel. The upload only counts as done if all three finish; if any fails, the partial files are deleted.</p>
+    <div class="note">
+      <p>The same idea shows up in smaller places too: one shared database pool, a reused HTTP client instead of a new one per request, and caching for reads that repeat.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Engineering practices</h2></div>
+    <div class="grid">
+      <div class="card"><h3>Typed contracts</h3><p>Protobuf is generated for both Go and Dart, and sqlc checks the SQL at build time. Mistakes show up before the code runs.</p></div>
+      <div class="card"><h3>Tests</h3><p>Vitest on the post service, Go tests on the services, and a load test for the upload path.</p></div>
+      <div class="card"><h3>I reviewed my own code</h3><p>Once the edge service worked, I went back through its controllers and client code, wrote up what was wrong, ranked the issues, and fixed them.</p></div>
+      <div class="card"><h3>Config in the environment</h3><p>Endpoints and secrets come from environment variables and build-time defines, never from the repo.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Running it like a product</h2><p>I'm trying to run this as a real product, not a demo, and that shapes how I build it.</p></div>
+    <p class="lead-in">A demo is done once it runs. A product has to keep working, so I treat the system as something to release and operate:</p>
+    <ul class="clean">
+      <li><strong>Releases.</strong> Services ship as versioned images, so a deploy isn't a hand-assembled box.</li>
+      <li><strong>Performance.</strong> The upload path has latency and error thresholds, so a slow regression fails the test instead of hiding.</li>
+      <li><strong>Failure.</strong> Health checks and cleanup-on-failure are built in from the start, not added later.</li>
+      <li><strong>Config.</strong> Endpoints and secrets are injected at runtime, so the same image runs in any environment.</li>
+    </ul>
+    <div class="note">
+      <p>Even if the product doesn't take off, I wanted the practice of running something properly. That's the part a project that never ships can't teach you.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>What I'd do differently</h2><p>A few things I'd change if I started over.</p></div>
+    <p class="lead-in">I split the system into services to learn how to connect them, and I'd still do that. But knowing the product now, I'd change the shape.</p>
+    <ul class="clean">
+      <li><strong>Fewer, larger services.</strong> Splitting everything out taught me a lot, but it was too many moving parts for one person. I wouldn't merge it into a single monolith, but I'd combine the services that always change together.</li>
+      <li><strong>Fold location into Polvo.</strong> Location started as its own service, then I moved it into Polvo. It was tightly coupled to the domain data, and a separate deployable just wasn't worth it.</li>
+      <li><strong>Start in Go.</strong> I assumed the product would be web-first and built a SvelteKit service for it. When it turned out mobile-first, that service wasn't needed. If I'd known, I'd have started in Go.</li>
+      <li><strong>Move everything to Go.</strong> I'm rewriting the last SvelteKit service in Go, and a web client comes after that. One language across the backend means fewer toolchains and less switching.</li>
+    </ul>
+    <div class="note">
+      <p>The system mostly works the way I designed it. What I'd change is where the boundaries sit, and that's the biggest lesson from building it this way.</p>
+    </div>
+  </section>
+
+  <div class="wrap pager">
+    <a href="services.html">← Services</a>
+    <a href="reliability.html">Reliability →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

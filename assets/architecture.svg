@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 600" role="img" aria-label="inkedOut architecture: the Flutter client Snek calls the Signal API edge service, which orchestrates core services Nectar (post metadata), Polvo (domain API), Poppy (media gateway) and Tortuga (image processing). Snek also streams media directly to Tortuga over gRPC. PostgreSQL/PostGIS, Redis and media volumes sit behind them; Google and Meta provide OAuth and Instagram APIs.">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000000"/>
+    </marker>
+    <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000000"/>
+    </marker>
+    <marker id="arwd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 2; }
+      .box.edge { fill: #fde047; stroke: #000000; }
+      .box.ext { fill: #ffffff; stroke: #000000; stroke-dasharray: 5 4; }
+      .t { fill: #000000; font-family: "Alfa Slab One", "Arial Black", Impact, sans-serif; font-size: 15px; font-weight: 400; }
+      .s { fill: #4b5563; font-family: "Inter", system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 500; }
+      .band { fill: #000000; font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; }
+      .flow { stroke: #000000; stroke-width: 2; fill: none; marker-end: url(#arw); }
+      .flow.grpc { stroke: #000000; stroke-width: 3; marker-end: url(#arw2); }
+      .flow.grpc.dash { stroke-dasharray: 6 5; }
+      .flowd { stroke: #4b5563; stroke-width: 2; fill: none; stroke-dasharray: 6 5; marker-end: url(#arwd); }
+      .alabel { fill: #4b5563; font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 11px; }
+    </style>
+  </defs>
+
+  <!-- band labels -->
+  <text class="band" x="6" y="42">CLIENTS</text>
+  <text class="band" x="6" y="162">EDGE / ORCHESTRATION</text>
+  <text class="band" x="6" y="288">CORE SERVICES</text>
+  <text class="band" x="6" y="436">DATA &amp; MEDIA</text>
+
+  <!-- clients -->
+  <rect class="box" x="135" y="56" width="250" height="62" rx="4"/>
+  <text class="t" x="260" y="83" text-anchor="middle">Snek</text>
+  <text class="s" x="260" y="102" text-anchor="middle">Flutter · iOS / Android / Web</text>
+
+  <rect class="box ext" x="565" y="56" width="250" height="62" rx="4"/>
+  <text class="t" x="690" y="83" text-anchor="middle">Google · Meta</text>
+  <text class="s" x="690" y="102" text-anchor="middle">OAuth &amp; Instagram APIs</text>
+
+  <path class="flowd" d="M385 87 L565 87"/>
+  <text class="alabel" x="475" y="78" text-anchor="middle">OAuth / Instagram</text>
+
+  <path class="flow grpc dash" d="M385 118 L385 148 L890 148 L890 300"/>
+  <text class="alabel" x="610" y="140">gRPC stream</text>
+
+  <!-- edge -->
+  <rect class="box edge" x="235" y="176" width="470" height="66" rx="4"/>
+  <text class="t" x="470" y="204" text-anchor="middle">Signal API</text>
+  <text class="s" x="470" y="224" text-anchor="middle">Java · Spring WebFlux · reactive edge</text>
+
+  <!-- core -->
+  <rect class="box" x="34" y="300" width="185" height="66" rx="4"/>
+  <text class="t" x="126" y="328" text-anchor="middle">Nectar</text>
+  <text class="s" x="126" y="348" text-anchor="middle">post metadata API</text>
+
+  <rect class="box" x="263" y="300" width="185" height="66" rx="4"/>
+  <text class="t" x="355" y="328" text-anchor="middle">Polvo</text>
+  <text class="s" x="355" y="348" text-anchor="middle">Go · domain API</text>
+
+  <rect class="box" x="492" y="300" width="185" height="66" rx="4"/>
+  <text class="t" x="584" y="328" text-anchor="middle">Poppy</text>
+  <text class="s" x="584" y="348" text-anchor="middle">Go · media gateway</text>
+
+  <rect class="box" x="721" y="300" width="185" height="66" rx="4"/>
+  <text class="t" x="813" y="328" text-anchor="middle">Tortuga</text>
+  <text class="s" x="813" y="348" text-anchor="middle">Go · image processing</text>
+
+  <!-- data -->
+  <rect class="box" x="82" y="452" width="240" height="64" rx="4"/>
+  <text class="t" x="202" y="479" text-anchor="middle">PostgreSQL + PostGIS</text>
+  <text class="s" x="202" y="498" text-anchor="middle">per-service databases</text>
+
+  <rect class="box" x="350" y="452" width="240" height="64" rx="4"/>
+  <text class="t" x="470" y="479" text-anchor="middle">Redis</text>
+  <text class="s" x="470" y="498" text-anchor="middle">cache &amp; hot reads</text>
+
+  <rect class="box" x="618" y="452" width="240" height="64" rx="4"/>
+  <text class="t" x="738" y="479" text-anchor="middle">Media volumes</text>
+  <text class="s" x="738" y="498" text-anchor="middle">full / medium / thumbnail</text>
+
+  <!-- flows -->
+  <path class="flow" d="M260 118 L340 176"/>
+  <text class="alabel" x="248" y="152">HTTPS</text>
+
+  <path class="flow" d="M340 242 L150 300"/>
+  <text class="alabel" x="196" y="274">REST</text>
+
+  <path class="flow" d="M410 242 L356 300"/>
+
+  <path class="flow" d="M584 242 L584 300"/>
+  <text class="alabel" x="592" y="274">REST</text>
+
+  <path class="flow grpc" d="M677 333 L721 333"/>
+  <text class="alabel" x="699" y="325" text-anchor="middle">gRPC</text>
+
+  <path class="flow" d="M126 366 L182 452"/>
+  <text class="alabel" x="112" y="410">SQL</text>
+
+  <path class="flow" d="M330 366 L245 452"/>
+
+  <path class="flow" d="M400 366 L468 452"/>
+  <text class="alabel" x="430" y="408">cache</text>
+
+  <path class="flow" d="M813 366 L742 452"/>
+  <text class="alabel" x="822" y="410">files</text>
+</svg>

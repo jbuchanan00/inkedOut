@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poppy (Go gRPC media gateway) — inkedOut</title>
+<meta name="description" content="Poppy: a Go media gateway that bridges HTTP uploads to gRPC streams for the image processing service.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html" aria-current="page">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="services.html">Services</a> / Poppy</div>
+    <h1>Poppy <span class="tag">media</span></h1>
+    <p>The media gateway. Poppy accepts HTTP uploads, fetches media from Instagram, and forwards everything to the image service over gRPC streams.</p>
+    <div class="pill-row">
+      <span class="pill">Go</span><span class="pill">gRPC</span><span class="pill">protobuf</span><span class="pill">net/http</span>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <dl class="meta">
+      <dt>Role</dt><dd>Media gateway (HTTP in, gRPC out)</dd>
+      <dt>Runtime</dt><dd>Go standard-library HTTP server</dd>
+      <dt>Talks to</dt><dd>Tortuga over gRPC; Instagram media endpoints over HTTP</dd>
+      <dt>Contract</dt><dd>Protobuf services generated into a typed Go client</dd>
+    </dl>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Responsibilities</h2></div>
+    <ul class="clean">
+      <li><strong>Upload intake.</strong> Receives media over HTTP and forwards it as a client gRPC stream to the image service.</li>
+      <li><strong>Instagram fetch.</strong> Pulls media from Instagram's CDN so it can be stored alongside native uploads.</li>
+      <li><strong>Deletion.</strong> Removes stored media by referencing the image service.</li>
+      <li><strong>Health.</strong> Exposes a health check for orchestration.</li>
+      <li><strong>Contract boundary.</strong> Encapsulates the media RPCs so HTTP callers never deal with protobuf directly.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>RPC contracts</h2><p>Defined once in protobuf and generated for Go and the Flutter client.</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Operation</th><th>Shape</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Upload post media</td><td>client stream → status</td><td>Stream post media for processing.</td></tr>
+          <tr><td>Upload profile media</td><td>client stream → status</td><td>Stream profile media for processing.</td></tr>
+          <tr><td>Delete media</td><td>unary → status</td><td>Remove a stored image by type and id.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <p>Method names and message types come from the private protobuf contract and aren't published here.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Engineering notes</h2></div>
+    <ul class="clean">
+      <li><strong>Bridging two transports.</strong> The gateway's job is translation: take an HTTP request, turn it into a gRPC stream, and map the result back.</li>
+      <li><strong>Streaming uploads.</strong> Media is pushed to the image service in chunks rather than assembled into one large payload in memory.</li>
+      <li><strong>Configuration via environment.</strong> The image service host and port are injected at runtime, so the gateway is deployment-agnostic.</li>
+      <li><strong>Minimal surface.</strong> A tiny route table keeps the gateway easy to reason about and test.</li>
+    </ul>
+    <div class="note teal">
+      <p>Keeping the media path behind a gateway means the processing service can change address, replica count, or contract without any client change.</p>
+    </div>
+  </section>
+
+  <div class="wrap pager">
+    <a href="polvo.html">← Polvo</a>
+    <a href="tortuga.html">Tortuga →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

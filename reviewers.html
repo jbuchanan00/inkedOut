@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For reviewers — inkedOut</title>
+<meta name="description" content="How to evaluate this project: what to look at first, and how to see the private source.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta" aria-current="page">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="index.html">Overview</a> / For reviewers</div>
+    <h1>For reviewers</h1>
+    <p>I'm building inkedOut as a business, so the source is private for now. This site is here so you can still evaluate the work. Here's where to start.</p>
+  </div>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Where to start, by role</h2></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Hiring manager</h3>
+        <p>Start with the two-minute read on the <a href="index.html">overview</a>, then skim <a href="engineering.html">Engineering decisions</a> for how I think.</p>
+      </div>
+      <div class="card">
+        <h3>Engineer</h3>
+        <p>Read <a href="architecture.html">Architecture</a> and the <a href="services.html">service</a> pages, then how I made the <a href="engineering.html">decisions</a>.</p>
+      </div>
+      <div class="card">
+        <h3>Platform / SRE</h3>
+        <p>Go to <a href="reliability.html">Reliability</a> and <a href="infrastructure.html">Infrastructure</a> for the build, deploy, and load-testing story.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Seeing the code</h2></div>
+    <p class="lead-in">The source lives in private repositories on the code host. For a real evaluation I'm glad to arrange whichever of these suits you:</p>
+    <ul class="clean">
+      <li><strong>Read access.</strong> I'll add you as a reader on the repository most relevant to the role.</li>
+      <li><strong>Guided walkthrough.</strong> A screen-share through one feature end to end — client request, edge service, domain service, database, and test.</li>
+      <li><strong>Paired exercise.</strong> A small change requested by you, implemented live.</li>
+    </ul>
+    <div class="note">
+      <p>I'm happy to talk through any part of the system in depth, including the parts deliberately summarised on this site.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Get in touch</h2></div>
+    <p class="lead-in">The fastest route is email. Tell me the role and which service you'd like to look at, and I'll sort out access.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a>
+      <a class="btn btn-ghost" href="index.html">Back to overview</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

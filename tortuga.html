@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tortuga (Go gRPC image service) — inkedOut</title>
+<meta name="description" content="Tortuga: a Go gRPC service that streams image uploads and writes full, medium, and thumbnail variants concurrently.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html" aria-current="page">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="services.html">Services</a> / Tortuga</div>
+    <h1>Tortuga <span class="tag">media</span></h1>
+    <p>A gRPC image service. It receives streamed image data, validates it, and writes three size variants — full, medium, and thumbnail — concurrently.</p>
+    <div class="pill-row">
+      <span class="pill">Go</span><span class="pill">gRPC</span><span class="pill">protobuf</span><span class="pill">libvips (bimg)</span>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <dl class="meta">
+      <dt>Role</dt><dd>Streaming image ingestion &amp; processing</dd>
+      <dt>Runtime</dt><dd>Go, gRPC service (internal)</dd>
+      <dt>Transport</dt><dd>Client-streaming RPC (bytes in, status out)</dd>
+      <dt>Storage</dt><dd>Writes media variants to mounted volumes</dd>
+      <dt>Tested by</dt><dd>A k6 gRPC load harness (see <a href="reliability.html">Reliability</a>)</dd>
+    </dl>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>How it works</h2></div>
+<pre><code>Client (gRPC stream)
+  └─ Tortuga gRPC service
+       ├─ content-type validation
+       ├─ full writer      ─┐
+       ├─ medium writer     ├─ concurrent goroutines
+       └─ thumbnail resizer ┘
+              └─ writes three variants:
+                 full · medium · thumbnail (400×400)</code></pre>
+    <ul class="clean">
+      <li>The client opens a stream and sends the image in chunks.</li>
+      <li>The first chunk is sniffed for content type; unsupported data is rejected before any disk writes.</li>
+      <li>Three goroutines drain the stream in parallel — two write size variants verbatim, one resizes a thumbnail with libvips.</li>
+      <li>Completion is signalled over a status channel; on partial failure, written files are cleaned up and a failure status is returned.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>RPC contract</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Call</th><th>Shape</th><th>Streaming</th></tr></thead>
+        <tbody>
+          <tr><td>Image upload</td><td>bytes in → status out</td><td>client stream</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <p>The service name, method name, and message types come from the private protobuf contract and aren't published here.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Engineering notes</h2></div>
+    <ul class="clean">
+      <li><strong>Concurrency.</strong> Making the three versions is independent work, so it runs in goroutines that join on a channel instead of one after another.</li>
+      <li><strong>Streaming, not buffering.</strong> Bytes are used as they arrive, so a large upload doesn't need the whole file in memory before work starts.</li>
+      <li><strong>No half-written files.</strong> If a write fails, the partial output is cleaned up.</li>
+      <li><strong>Fast resizing.</strong> Image work goes through libvips (<code>bimg</code>), which is quick and light on memory compared with pure-Go decoders.</li>
+      <li><strong>Load tested.</strong> The gRPC path has its own test with latency and error-rate thresholds.</li>
+    </ul>
+    <div class="note teal">
+      <p>Three writers draining one stream and joining on a channel is the whole reason this is its own service: it's the part of the system where concurrency actually matters.</p>
+    </div>
+  </section>
+
+  <div class="wrap pager">
+    <a href="poppy.html">← Poppy</a>
+    <a href="reliability.html">Reliability →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

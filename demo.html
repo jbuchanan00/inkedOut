@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — inkedOut</title>
+<meta name="description" content="A short screen recording of inkedOut in use.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html">Infrastructure</a>
+      <a href="demo.html" aria-current="page">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="index.html">Overview</a> / Demo</div>
+    <h1>See it working</h1>
+    <p>A short screen recording of the app running against the hosted alpha. It covers the main flows described elsewhere on this site.</p>
+  </div>
+
+  <section class="wrap">
+    <div class="video-frame">
+      <!-- To publish the recording, add: assets/demo.mp4 (or assets/demo.webm) and an optional poster frame at assets/demo-poster.png -->
+      <video controls preload="metadata" playsinline poster="assets/demo-poster.png">
+        <source src="assets/demo.mp4" type="video/mp4">
+        <source src="assets/demo.webm" type="video/webm">
+        <p class="video-fallback">Your browser can't play this video. <a href="assets/demo.mp4">Download the recording</a>.</p>
+      </video>
+    </div>
+    <p class="muted" style="margin-top:12px">Screen recording of an alpha build. Some rough edges are expected.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>What to look for</h2><p>These are the parts of the system that took the most work.</p></div>
+    <ul class="clean">
+      <li><strong>Sign-in.</strong> The OAuth handshake between the client, the provider, and the backend.</li>
+      <li><strong>Creating a post.</strong> Picking, cropping, and streaming media to the image pipeline over gRPC.</li>
+      <li><strong>Feed browsing.</strong> Paginated, infinite-scroll feeds served through the edge service.</li>
+      <li><strong>Discovery.</strong> Location-aware search backed by PostGIS and the cache layer.</li>
+      <li><strong>Profile &amp; sync.</strong> Profile management and importing content from a connected account.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="note">
+      <p>If you'd like a live walkthrough rather than a recording, see <a href="reviewers.html">For reviewers</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure &amp; delivery — inkedOut</title>
+<meta name="description" content="How inkedOut is built, versioned, and deployed: multi-stage containers, Docker Compose, per-repo CI, and a versioned image registry.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("inkedout-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<script src="assets/theme.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>inkedOut <span class="brand-tag">engineering</span></a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle-mark" aria-hidden="true"></span>
+      <span data-theme-label>Dark</span>
+    </button>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="services.html">Services</a>
+      <a href="engineering.html">Engineering</a>
+      <a href="reliability.html">Reliability</a>
+      <a href="infrastructure.html" aria-current="page">Infrastructure</a>
+      <a href="demo.html">Demo</a>
+      <a href="reviewers.html" class="nav-cta">For reviewers</a>
+    </nav>
+  </div>
+</header>
+
+  <div class="ai-banner" role="note">
+    <div class="wrap"><strong>AI-generated documentation.</strong> This page was written with AI assistance from my own notes, then reviewed by me. I have done my best to keep it accurate, but some details may be exaggerated or simplified — treat it as a narrative summary, not a specification. The inkedOut system and its code are my own work.</div>
+  </div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumb"><a href="index.html">Overview</a> / Infrastructure</div>
+    <h1>Infrastructure &amp; delivery</h1>
+    <p>inkedOut runs on its own host. Every service is containerised, built by its own pipeline, and deployed as a versioned image to a hosted alpha environment.</p>
+  </div>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Build &amp; release</h2></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Multi-stage containers</h3>
+        <p>Each service ships a multi-stage Dockerfile: compile with the full toolchain, run on a slim base. Small images, fast deploys.</p>
+      </div>
+      <div class="card">
+        <h3>Per-repo CI</h3>
+        <p>Every service has its own pipeline that builds and publishes on change, so components release independently.</p>
+      </div>
+      <div class="card">
+        <h3>Versioned registry</h3>
+        <p>Images are tagged with versions and pushed to a private registry, so a deploy points at a specific build instead of "latest".</p>
+      </div>
+      <div class="card">
+        <h3>Compose orchestration</h3>
+        <p>A Compose file describes the whole system: services, databases, cache, media volumes, and a shared private network.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Runtime topology</h2><p>One host network, one container per concern, and a database per service that needs one.</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concern</th><th>Component</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Edge service</td><td>Containerised Spring WebFlux service</td><td>Client-facing API and auth</td></tr>
+          <tr><td>Post service</td><td>Containerised SvelteKit (Node adapter)</td><td>Post metadata API</td></tr>
+          <tr><td>Domain API</td><td>Containerised Go service</td><td>Owns core domain data</td></tr>
+          <tr><td>Media</td><td>Gateway + image service containers</td><td>gRPC between them</td></tr>
+          <tr><td>Databases</td><td>Per-service PostgreSQL instances</td><td>PostGIS where spatial data is used</td></tr>
+          <tr><td>Cache</td><td>Redis</td><td>Caches repeated reads for the domain API</td></tr>
+          <tr><td>Media storage</td><td>Mounted volumes</td><td>Separate volumes for post and profile media</td></tr>
+          <tr><td>Network</td><td>Shared private network</td><td>Services address each other by name</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note teal">
+      <p>Because services address each other by name on a private network, the same Compose definition moves between a laptop and a host with only environment variables changing.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Configuration &amp; secrets</h2></div>
+    <ul class="clean">
+      <li><strong>Environment injection.</strong> Every connection string, host, and credential is supplied at runtime — nothing sensitive is baked into an image or committed to a repo.</li>
+      <li><strong>Build-time defines for clients.</strong> The mobile client receives its endpoints as <code>dart-define</code> values, so one codebase targets any environment.</li>
+      <li><strong>Hosted alpha.</strong> The full system runs in a hosted alpha environment, with the media path reachable for load testing.</li>
+    </ul>
+    <div class="note warn">
+      <p><strong>Note.</strong> Details are described at the level of the approach rather than exact host names, ports, and topology, to keep the deployment repeatable without publishing the production setup.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Repository layout</h2></div>
+<pre><code>inkedOut/
+├─ snek/          Flutter client
+├─ nectar/        SvelteKit post-metadata API
+├─ signalapi/     Java / Spring WebFlux edge
+├─ polvo-remake/  Go core domain API
+├─ poppy/         Go gRPC media gateway
+├─ tortuga/       Go gRPC image service
+├─ load_testing/  k6 gRPC harness
+└─ docker-compose*.yaml</code></pre>
+    <p class="muted">Each service is its own repository on the code host; this site is a separate, public documentation repository.</p>
+  </section>
+
+  <div class="wrap pager">
+    <a href="reliability.html">← Reliability</a>
+    <a href="reviewers.html">For reviewers →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
