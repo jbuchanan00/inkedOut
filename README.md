@@ -8,7 +8,7 @@ repository is its **engineering portfolio** — a walkthrough of how it fits tog
 deployed, and what I'd do differently.
 
 > **Source is private.** I'm building inkedOut as a business, so the code lives in private
-> repositories. See [For reviewers](#for-reviewers) to get access or a walkthrough.
+> repositories.
 
 > **AI disclosure.** This documentation was generated with AI assistance from my own notes and
 > codebase, then reviewed by me. The inkedOut system and its code are my own work.
@@ -29,16 +29,17 @@ data ownership. Services talk HTTP/JSON for domain operations and gRPC for media
 ```mermaid
 flowchart TB
   subgraph clients["Clients"]
-    Snek["Snek — Flutter (iOS / Android / Web)"]
+    Snek["Mobile app (Snek) — Flutter"]
   end
 
-  Signal["Signal API — Java 24 / Spring WebFlux (edge)"]
+  Nginx["nginx — reverse proxy, TLS, static media"]
+  Signal["API gateway (Signal) — Java 24 / Spring WebFlux"]
 
   subgraph core["Core services"]
-    Nectar["Nectar — post metadata API"]
-    Polvo["Polvo — Go core domain API"]
-    Poppy["Poppy — Go gRPC media gateway"]
-    Tortuga["Tortuga — Go gRPC image processing"]
+    Nectar["Posts service (Nectar) — SvelteKit"]
+    Polvo["Core API (Polvo) — Go"]
+    Poppy["Media gateway (Poppy) — Go"]
+    Tortuga["Image service (Tortuga) — Go"]
   end
 
   PG[("PostgreSQL + PostGIS")]
@@ -46,9 +47,11 @@ flowchart TB
   Media[("Media volumes")]
   Ext["Google · Meta APIs"]
 
-  Snek -->|HTTPS| Signal
-  Snek -.->|OAuth / Instagram| Ext
-  Snek -.->|gRPC stream| Tortuga
+  Snek -->|HTTPS · gRPC| Nginx
+  Snek -.->|first OAuth call| Ext
+  Ext -.->|OAuth redirect| Nginx
+  Nginx -->|HTTPS| Signal
+  Nginx -->|gRPC upload| Tortuga
   Signal -->|REST| Nectar
   Signal -->|REST| Polvo
   Signal -->|REST| Poppy
@@ -56,19 +59,20 @@ flowchart TB
   Nectar --> PG
   Polvo --> PG
   Polvo --> Redis
-  Tortuga --> Media
+  Tortuga -->|writes| Media
+  Nginx -->|media files| Media
 ```
 
 ## Services
 
 | Service | Role | Stack | Details |
 | --- | --- | --- | --- |
-| **Snek** | Cross-platform client | Flutter / Dart, gRPC | [snek.html](snek.html) |
-| **Nectar** | Post metadata API | SvelteKit 2 / Svelte 5, TypeScript, Vitest | [nectar.html](nectar.html) |
-| **Signal API** | Edge / orchestration | Java 24, Spring WebFlux, JWT | [signal.html](signal.html) |
-| **Polvo** | Core domain API | Go, sqlc, pgx, PostgreSQL, PostGIS, Redis | [polvo.html](polvo.html) |
-| **Poppy** | Media gateway | Go, gRPC, protobuf | [poppy.html](poppy.html) |
-| **Tortuga** | Image processing | Go, gRPC, libvips | [tortuga.html](tortuga.html) |
+| **Mobile app** (`Snek`) | Cross-platform client | Flutter / Dart, gRPC | [snek.html](snek.html) |
+| **Posts service** (`Nectar`) | Post metadata API | SvelteKit 2 / Svelte 5, TypeScript, Vitest | [nectar.html](nectar.html) |
+| **API gateway** (`Signal`) | Edge / orchestration | Java 24, Spring WebFlux, JWT | [signal.html](signal.html) |
+| **Core API** (`Polvo`) | Core domain API | Go, sqlc, pgx, PostgreSQL, PostGIS, Redis | [polvo.html](polvo.html) |
+| **Media gateway** (`Poppy`) | HTTP → gRPC bridge | Go, gRPC, protobuf | [poppy.html](poppy.html) |
+| **Image service** (`Tortuga`) | Image processing | Go, gRPC, libvips | [tortuga.html](tortuga.html) |
 
 ## Engineering highlights
 
@@ -86,7 +90,7 @@ flowchart TB
   something to operate, not a demo.
 
 **What I'd do differently:** I split it into services to learn system integration, and I'd still
-do that. But I'd combine more of them (I folded location into Polvo) and start in Go instead of
+do that. But I'd combine more of them (I folded location into the core API) and start in Go instead of
 building a SvelteKit service first, since the product turned out mobile-first.
 
 Full write-up: [Engineering decisions](engineering.html).
@@ -132,17 +136,6 @@ inkedOut/
 
 Each service is its own repository on the code host; this repository is a separate, public
 documentation site.
-
-## For reviewers
-
-The source is private, but I'm glad to support a real evaluation:
-
-- **Read access** to the repository most relevant to the role.
-- **A guided walkthrough** through one feature end to end — client request, edge service,
-  domain service, database, and test.
-- **A paired exercise** — a small change you specify, implemented live.
-
-Tell me the role and which service you'd like to look at, and I'll sort out access.
 
 ## Contact
 

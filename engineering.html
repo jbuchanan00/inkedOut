@@ -17,7 +17,7 @@
 })();
 </script>
 <script src="assets/theme.js" defer></script>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fde047'/><rect x='8' y='8' width='16' height='16' rx='3' fill='%23111827'/></svg>">
 </head>
 <body>
 <header class="site-header">
@@ -93,8 +93,7 @@
     <div class="grid">
       <div class="card"><h3>Typed contracts</h3><p>Protobuf is generated for both Go and Dart, and sqlc checks the SQL at build time. Mistakes show up before the code runs.</p></div>
       <div class="card"><h3>Tests</h3><p>Vitest on the post service, Go tests on the services, and a load test for the upload path.</p></div>
-      <div class="card"><h3>I reviewed my own code</h3><p>Once the edge service worked, I went back through its controllers and client code, wrote up what was wrong, ranked the issues, and fixed them.</p></div>
-      <div class="card"><h3>Config in the environment</h3><p>Endpoints and secrets come from environment variables and build-time defines, never from the repo.</p></div>
+      <div class="card"><h3>Config in the environment</h3><p>Endpoints and secrets come from the environment, never from the repo.</p></div>
     </div>
   </section>
 
@@ -117,7 +116,7 @@
     <p class="lead-in">I split the system into services to learn how to connect them, and I'd still do that. But knowing the product now, I'd change the shape.</p>
     <ul class="clean">
       <li><strong>Fewer, larger services.</strong> Splitting everything out taught me a lot, but it was too many moving parts for one person. I wouldn't merge it into a single monolith, but I'd combine the services that always change together.</li>
-      <li><strong>Fold location into Polvo.</strong> Location started as its own service, then I moved it into Polvo. It was tightly coupled to the domain data, and a separate deployable just wasn't worth it.</li>
+      <li><strong>Fold location into the core API.</strong> Location started as its own service, then I moved it into the core API. It was tightly coupled to the domain data, and a separate deployable just wasn't worth it.</li>
       <li><strong>Start in Go.</strong> I assumed the product would be web-first and built a SvelteKit service for it. When it turned out mobile-first, that service wasn't needed. If I'd known, I'd have started in Go.</li>
       <li><strong>Move everything to Go.</strong> I'm rewriting the last SvelteKit service in Go, and a web client comes after that. One language across the backend means fewer toolchains and less switching.</li>
     </ul>
@@ -134,7 +133,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p>inkedOut — engineering portfolio. Source is private.</p>
     <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
   </div>
 </footer>

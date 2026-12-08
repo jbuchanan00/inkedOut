@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tortuga (Go gRPC image service) — inkedOut</title>
-<meta name="description" content="Tortuga: a Go gRPC service that streams image uploads and writes full, medium, and thumbnail variants concurrently.">
+<title>Image service (Go gRPC image service) — inkedOut</title>
+<meta name="description" content="Image service (Tortuga): a Go gRPC service that streams image uploads and writes full, medium, and thumbnail variants concurrently.">
 <link rel="stylesheet" href="assets/style.css">
 <script>
 (function () {
@@ -17,7 +17,7 @@
 })();
 </script>
 <script src="assets/theme.js" defer></script>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fde047'/><rect x='8' y='8' width='16' height='16' rx='3' fill='%23111827'/></svg>">
 </head>
 <body>
 <header class="site-header">
@@ -46,80 +46,119 @@
 
 <main>
   <div class="wrap page-head">
-    <div class="crumb"><a href="services.html">Services</a> / Tortuga</div>
-    <h1>Tortuga <span class="tag">media</span></h1>
-    <p>A gRPC image service. It receives streamed image data, validates it, and writes three size variants — full, medium, and thumbnail — concurrently.</p>
-    <div class="pill-row">
-      <span class="pill">Go</span><span class="pill">gRPC</span><span class="pill">protobuf</span><span class="pill">libvips (bimg)</span>
-    </div>
+    <div class="crumb"><a href="services.html">Services</a> / Image service</div>
+    <h1>Image service <span class="codename">Tortuga</span></h1>
+    <p>The image service takes image uploads as a gRPC client stream and writes three variants in one pass: the original, a resized medium, and a thumbnail. It doesn't buffer the whole file in memory first, and if anything fails, it removes whatever it already wrote.</p>
   </div>
 
   <section class="wrap">
     <dl class="meta">
-      <dt>Role</dt><dd>Streaming image ingestion &amp; processing</dd>
-      <dt>Runtime</dt><dd>Go, gRPC service (internal)</dd>
-      <dt>Transport</dt><dd>Client-streaming RPC (bytes in, status out)</dd>
-      <dt>Storage</dt><dd>Writes media variants to mounted volumes</dd>
-      <dt>Tested by</dt><dd>A k6 gRPC load harness (see <a href="reliability.html">Reliability</a>)</dd>
+      <dt>Interface</dt><dd>One client-streaming RPC: image chunks in, a single status out</dd>
+      <dt>Callers</dt><dd>Mobile app (proxied by nginx) and media gateway (HTTP → gRPC bridge)</dd>
+      <dt>Storage</dt><dd>Mounted media volumes</dd>
+      <dt>Image library</dt><dd>libvips via <code>bimg</code></dd>
+      <dt>Status</dt><dd>Running in the hosted alpha</dd>
     </dl>
   </section>
 
   <section class="wrap">
-    <div class="section-head"><h2>How it works</h2></div>
-<pre><code>Client (gRPC stream)
-  └─ Tortuga gRPC service
-       ├─ content-type validation
-       ├─ full writer      ─┐
-       ├─ medium writer     ├─ concurrent goroutines
-       └─ thumbnail resizer ┘
-              └─ writes three variants:
-                 full · medium · thumbnail (400×400)</code></pre>
+    <div class="section-head"><h2>Constraints</h2></div>
+    <p>Uploads come from phones on mobile networks, so the design starts from a few constraints:</p>
     <ul class="clean">
-      <li>The client opens a stream and sends the image in chunks.</li>
-      <li>The first chunk is sniffed for content type; unsupported data is rejected before any disk writes.</li>
-      <li>Three goroutines drain the stream in parallel — two write size variants verbatim, one resizes a thumbnail with libvips.</li>
-      <li>Completion is signalled over a status channel; on partial failure, written files are cleaned up and a failure status is returned.</li>
+      <li><strong>Memory shouldn't grow with file size.</strong> Bytes are processed as they arrive, rather than holding the whole photo in memory for each upload in flight.</li>
+      <li><strong>No half-finished uploads.</strong> A failed upload shouldn't leave an original with no thumbnail, or the reverse. The rest of the system assumes all three variants exist.</li>
+      <li><strong>Reject bad input before writing anything.</strong> The content type is checked on the first chunk.</li>
+      <li><strong>One person runs this.</strong> No extra infrastructure unless it solves a problem I actually have.</li>
     </ul>
   </section>
 
   <section class="wrap">
-    <div class="section-head"><h2>RPC contract</h2></div>
+    <div class="section-head"><h2>Design</h2></div>
+<pre><code>client stream ──▶ check content type ──▶ fan-out
+                    (reject early)         ├─▶ original   copied as-is
+                                           ├─▶ medium     resized (libvips)
+                                           └─▶ thumbnail  resized (libvips)
+                                                      │
+                                   all ok ──▶ success status
+                                   any error ──▶ remove written files + error status</code></pre>
+    <ol>
+      <li>The first chunk is checked for content type. Anything that isn't a supported image is rejected before anything touches disk.</li>
+      <li>Each incoming chunk is passed to three concurrent writers. The original is written byte-for-byte; the medium and thumbnail are resized with libvips.</li>
+      <li>The handler waits for all three. If any of them returns an error, every file written for that upload is removed and the caller gets an error status.</li>
+      <li>The caller only gets a success status once all three variants are on disk.</li>
+    </ol>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head">
+      <h2>Alternatives considered</h2>
+      <p>These are the options I rejected, and what choosing this design cost me.</p>
+    </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Call</th><th>Shape</th><th>Streaming</th></tr></thead>
+        <thead><tr><th>Option</th><th>Why not (for now)</th></tr></thead>
         <tbody>
-          <tr><td>Image upload</td><td>bytes in → status out</td><td>client stream</td></tr>
+          <tr>
+            <td>Presigned upload to object storage (S3/R2) + async resize worker</td>
+            <td>This is the standard answer, and the one I'd move to at scale. I didn't use it here because the product is still in alpha, and I don't want to pay for managed storage before the usage justifies it. The cost is that storage is tied to one node.</td>
+          </tr>
+          <tr>
+            <td>Buffer the whole upload, then process</td>
+            <td>The code is simpler, but memory grows with file size × concurrent uploads, and no work starts until the last byte arrives.</td>
+          </tr>
+          <tr>
+            <td>Resize on the device</td>
+            <td>Saves bandwidth, but output depends on each device's codecs, and the server still has to validate untrusted input.</td>
+          </tr>
+          <tr>
+            <td>Pure-Go image decoding</td>
+            <td>Avoids cgo, but libvips is faster and uses less memory for resizing. The cost is that cgo complicates the build image.</td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <div class="note">
-      <p>The service name, method name, and message types come from the private protobuf contract and aren't published here.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Failure modes</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>What goes wrong</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td>Unsupported or non-image data</td><td>Rejected on the first chunk. Nothing is written.</td></tr>
+          <tr><td>A variant fails to write or resize</td><td>All files for that upload are removed; the caller gets an error.</td></tr>
+          <tr><td>Client disconnects mid-stream</td><td>Surfaces as a stream error, so the same cleanup runs.</td></tr>
+          <tr><td>Disk full</td><td>Surfaces as a write error, so the same cleanup runs.</td></tr>
+          <tr><td>Process dies after writing but before cleanup</td><td>Orphaned files can be left behind. See known gaps.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
   <section class="wrap">
-    <div class="section-head"><h2>Engineering notes</h2></div>
+    <div class="section-head"><h2>How it's tested</h2></div>
+    <p>A k6 harness streams real image files over gRPC, following the same sequence as the app, against either a local stack or the hosted alpha. The run fails if p95 time-to-first-message goes above 250&nbsp;ms, if any stream errors, or if the message count is off. The full method is on <a href="reliability.html">Reliability</a>.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head"><h2>Known gaps</h2><p>These are the things I know are missing, roughly in the order I'd fix them.</p></div>
     <ul class="clean">
-      <li><strong>Concurrency.</strong> Making the three versions is independent work, so it runs in goroutines that join on a channel instead of one after another.</li>
-      <li><strong>Streaming, not buffering.</strong> Bytes are used as they arrive, so a large upload doesn't need the whole file in memory before work starts.</li>
-      <li><strong>No half-written files.</strong> If a write fails, the partial output is cleaned up.</li>
-      <li><strong>Fast resizing.</strong> Image work goes through libvips (<code>bimg</code>), which is quick and light on memory compared with pure-Go decoders.</li>
-      <li><strong>Load tested.</strong> The gRPC path has its own test with latency and error-rate thresholds.</li>
+      <li><strong>Image metadata isn't verified.</strong> Uploaded photos shouldn't keep EXIF or GPS data, but I haven't confirmed that every stored variant is stripped. This is a privacy issue, so it's first on the list.</li>
+      <li><strong>Orphans after a crash.</strong> If the process dies between writing and cleanup, partial files stay on disk. The plan is a daily job that removes any upload missing one of its three variants.</li>
+      <li><strong>No published load curve.</strong> The load test is a pass/fail gate. I haven't yet recorded how latency and memory change as concurrency goes up.</li>
+      <li><strong>Single-node storage.</strong> Media lives on local volumes, so there's no replication or horizontal scaling. That's a deliberate choice to keep alpha costs down. Once usage needs it, the fix is object storage behind the same interface.</li>
     </ul>
-    <div class="note teal">
-      <p>Three writers draining one stream and joining on a channel is the whole reason this is its own service: it's the part of the system where concurrency actually matters.</p>
-    </div>
   </section>
 
   <div class="wrap pager">
-    <a href="poppy.html">← Poppy</a>
+    <a href="poppy.html">← Media gateway</a>
     <a href="reliability.html">Reliability →</a>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p>inkedOut — engineering portfolio. Source is private.</p>
     <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
   </div>
 </footer>

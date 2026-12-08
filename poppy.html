@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poppy (Go gRPC media gateway) — inkedOut</title>
-<meta name="description" content="Poppy: a Go media gateway that bridges HTTP uploads to gRPC streams for the image processing service.">
+<title>Media gateway (Go gRPC media gateway) — inkedOut</title>
+<meta name="description" content="Media gateway (Poppy): a Go media gateway that bridges HTTP uploads to gRPC streams for the image processing service.">
 <link rel="stylesheet" href="assets/style.css">
 <script>
 (function () {
@@ -17,7 +17,7 @@
 })();
 </script>
 <script src="assets/theme.js" defer></script>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fde047'/><rect x='8' y='8' width='16' height='16' rx='3' fill='%23111827'/></svg>">
 </head>
 <body>
 <header class="site-header">
@@ -46,9 +46,9 @@
 
 <main>
   <div class="wrap page-head">
-    <div class="crumb"><a href="services.html">Services</a> / Poppy</div>
-    <h1>Poppy <span class="tag">media</span></h1>
-    <p>The media gateway. Poppy accepts HTTP uploads, fetches media from Instagram, and forwards everything to the image service over gRPC streams.</p>
+    <div class="crumb"><a href="services.html">Services</a> / Media gateway</div>
+    <h1>Media gateway <span class="codename">Poppy</span></h1>
+    <p>The media gateway. It accepts HTTP uploads, fetches media from Instagram, and forwards everything to the image service over gRPC streams.</p>
     <div class="pill-row">
       <span class="pill">Go</span><span class="pill">gRPC</span><span class="pill">protobuf</span><span class="pill">net/http</span>
     </div>
@@ -58,7 +58,7 @@
     <dl class="meta">
       <dt>Role</dt><dd>Media gateway (HTTP in, gRPC out)</dd>
       <dt>Runtime</dt><dd>Go standard-library HTTP server</dd>
-      <dt>Talks to</dt><dd>Tortuga over gRPC; Instagram media endpoints over HTTP</dd>
+      <dt>Talks to</dt><dd>Image service over gRPC; Instagram media endpoints over HTTP</dd>
       <dt>Contract</dt><dd>Protobuf services generated into a typed Go client</dd>
     </dl>
   </section>
@@ -105,14 +105,14 @@
   </section>
 
   <div class="wrap pager">
-    <a href="polvo.html">← Polvo</a>
-    <a href="tortuga.html">Tortuga →</a>
+    <a href="polvo.html">← Core API</a>
+    <a href="tortuga.html">Image service →</a>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p>inkedOut — engineering portfolio. Source is private.</p>
     <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
   </div>
 </footer>

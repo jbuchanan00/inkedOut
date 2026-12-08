@@ -17,7 +17,7 @@
 })();
 </script>
 <script src="assets/theme.js" defer></script>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fde047'/><rect x='8' y='8' width='16' height='16' rx='3' fill='%23111827'/></svg>">
 </head>
 <body>
 <header class="site-header">
@@ -48,13 +48,13 @@
   <div class="wrap page-head">
     <div class="crumb"><a href="index.html">Overview</a> / Architecture</div>
     <h1>Architecture</h1>
-    <p>The app talks to one edge service. That service calls the backends it needs, over HTTP for regular data and gRPC for photos. Each service owns its own database.</p>
+    <p>Everything from the app goes through nginx, which forwards API calls to one gateway. The gateway calls the backends it needs, over HTTP for regular data and gRPC for photos. Each service owns its own database.</p>
   </div>
 
   <section class="wrap">
     <figure class="figure">
-      <img src="assets/architecture.svg" data-theme-src-light="assets/architecture.svg" data-theme-src-dark="assets/architecture-dark.svg" alt="Architecture diagram: the Flutter client Snek calls the Signal API (Spring WebFlux), which orchestrates core services Nectar (post metadata), Polvo (domain API), Poppy (media gateway) and Tortuga (image processing). Snek also streams media to Tortuga over gRPC. PostgreSQL/PostGIS, Redis and media volumes sit behind them; Google and Meta provide OAuth and Instagram APIs.">
-      <figcaption>Request flows in solid arrows; dashed lines are client-side OAuth/Instagram and direct gRPC media streaming.</figcaption>
+      <img src="assets/architecture.svg" data-theme-src-light="assets/architecture.svg" data-theme-src-dark="assets/architecture-dark.svg" alt="Architecture diagram: all traffic from the Flutter mobile app (Snek) goes through nginx. nginx proxies API calls to the API gateway (Signal, Spring WebFlux), proxies gRPC uploads to the image service (Tortuga), and serves media files straight from the media volumes. The API gateway orchestrates the posts service (Nectar), the core API (Polvo) and the media gateway (Poppy). Only the first OAuth call goes from the app to Google or Meta directly; the redirect comes back through nginx. PostgreSQL/PostGIS, Redis and media volumes sit behind the services.">
+      <figcaption>All client traffic enters through nginx, which proxies API calls to the gateway and gRPC uploads to the image service, and serves media files straight from disk. The only exception is the first OAuth call to Google or Meta; the redirect comes back through nginx. Dashed lines are OAuth.</figcaption>
     </figure>
   </section>
 
@@ -63,7 +63,7 @@
       <h2>Design principles</h2>
     </div>
     <ul class="clean">
-      <li><strong>One edge, many services.</strong> The client only talks to the edge, so I can change the backends without shipping a new app.</li>
+      <li><strong>One way in.</strong> The client only talks to nginx, which handles TLS and routing. API calls all go to one gateway, so I can change the backends without shipping a new app.</li>
       <li><strong>The right tool per job.</strong> Go where concurrency matters, Spring WebFlux for the edge, SvelteKit for post metadata, and Flutter for the client.</li>
       <li><strong>A database per service.</strong> No service reaches into another's tables. They read each other over APIs, so each schema can change on its own.</li>
       <li><strong>Stream, don't buffer.</strong> Photos never sit fully in memory on the request path. They flow to the image service as a gRPC stream.</li>
@@ -85,12 +85,16 @@
         <p>The client sends it over HTTP, then it's streamed over gRPC to the image service, which writes the three sizes and reports back.</p>
       </div>
       <div class="card">
+        <h3>Viewing a photo</h3>
+        <p>nginx serves image files straight from the media volumes. No application service sits on the read path.</p>
+      </div>
+      <div class="card">
         <h3>Signing in</h3>
-        <p>Google and Instagram sign-in happens in the backend. The edge issues the short-lived tokens used for later requests.</p>
+        <p>The app makes the first call to Google or Meta; the redirect comes back through nginx to the gateway, so the rest of sign-in happens in the backend. The edge issues the short-lived tokens used for later requests.</p>
       </div>
       <div class="card">
         <h3>Finding people nearby</h3>
-        <p>Polvo runs the radius queries against PostGIS, with Redis caching the reads that repeat.</p>
+        <p>The core API runs the radius queries against PostGIS, with Redis caching the reads that repeat.</p>
       </div>
     </div>
   </section>
@@ -129,7 +133,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p>inkedOut — engineering portfolio. Source is private.</p>
     <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
   </div>
 </footer>

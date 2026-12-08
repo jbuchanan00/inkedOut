@@ -17,7 +17,7 @@
 })();
 </script>
 <script src="assets/theme.js" defer></script>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23fde047'/><rect x='7' y='7' width='18' height='18' rx='2' fill='%23000000'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fde047'/><rect x='8' y='8' width='16' height='16' rx='3' fill='%23111827'/></svg>">
 </head>
 <body>
 <header class="site-header">
@@ -74,11 +74,11 @@
     <div class="section-head">
       <span class="eyebrow">At a glance</span>
       <h2>How the pieces fit together</h2>
-      <p>The app talks to one edge service, which calls the backend services it needs. Photos move over gRPC streams, and each service keeps its own database.</p>
+      <p>Everything from the app goes through nginx. It forwards API calls to one gateway, which calls the backend services it needs. Photos move over gRPC streams, and each service keeps its own database.</p>
     </div>
     <figure class="figure">
-      <img src="assets/architecture.svg" data-theme-src-light="assets/architecture.svg" data-theme-src-dark="assets/architecture-dark.svg" alt="Architecture diagram: the Flutter client Snek calls the Signal API (Spring WebFlux), which orchestrates core services Nectar (post metadata), Polvo (domain API), Poppy (media gateway) and Tortuga (image processing). Snek also streams media to Tortuga over gRPC. PostgreSQL/PostGIS, Redis and media volumes sit behind them; Google and Meta provide OAuth and Instagram APIs.">
-      <figcaption>Solid arrows are request flows; dashed lines are client-side OAuth/Instagram and direct gRPC media streaming. Each service owns its own data store.</figcaption>
+      <img src="assets/architecture.svg" data-theme-src-light="assets/architecture.svg" data-theme-src-dark="assets/architecture-dark.svg" alt="Architecture diagram: all traffic from the Flutter mobile app (Snek) goes through nginx. nginx proxies API calls to the API gateway (Signal, Spring WebFlux), proxies gRPC uploads to the image service (Tortuga), and serves media files straight from the media volumes. The API gateway orchestrates the posts service (Nectar), the core API (Polvo) and the media gateway (Poppy). Only the first OAuth call goes from the app to Google or Meta directly; the redirect comes back through nginx. PostgreSQL/PostGIS, Redis and media volumes sit behind the services.">
+      <figcaption>All client traffic enters through nginx, which proxies API calls to the gateway and gRPC uploads to the image service, and serves media files straight from disk. The only exception is the first OAuth call to Google or Meta; the redirect comes back through nginx. Dashed lines are OAuth. Each service owns its own data store.</figcaption>
     </figure>
   </section>
 
@@ -90,37 +90,37 @@
     </div>
     <div class="grid">
       <a class="card" href="snek.html">
-        <h3>Snek <span class="tag">client</span></h3>
+        <h3>Mobile app <span class="codename">Snek</span></h3>
         <p>Cross-platform client app. Typed API layer, gRPC media streaming, secure session handling.</p>
         <div class="tech">Flutter · Dart · gRPC</div>
         <span class="more">Read more →</span>
       </a>
       <a class="card" href="nectar.html">
-        <h3>Nectar <span class="tag">core</span></h3>
-        <p>Post-metadata service. Owns posts, tags, and feeds behind the edge.</p>
+        <h3>Posts service <span class="codename">Nectar</span></h3>
+        <p>Owns posts, tags, and feeds behind the API gateway.</p>
         <div class="tech">SvelteKit · TypeScript · PostgreSQL</div>
         <span class="more">Read more →</span>
       </a>
       <a class="card" href="signal.html">
-        <h3>Signal API <span class="tag">edge</span></h3>
+        <h3>API gateway <span class="codename">Signal</span></h3>
         <p>Reactive orchestration layer. Aggregates backend services behind one API and issues JWTs.</p>
         <div class="tech">Java 24 · Spring WebFlux</div>
         <span class="more">Read more →</span>
       </a>
       <a class="card" href="polvo.html">
-        <h3>Polvo <span class="tag">core</span></h3>
-        <p>Core domain API: identity, users, tags, links, location, and Instagram integration.</p>
+        <h3>Core API <span class="codename">Polvo</span></h3>
+        <p>Identity, users, tags, links, location, and Instagram integration.</p>
         <div class="tech">Go · sqlc · PostgreSQL + PostGIS</div>
         <span class="more">Read more →</span>
       </a>
       <a class="card" href="poppy.html">
-        <h3>Poppy <span class="tag">media</span></h3>
-        <p>Media gateway. Bridges HTTP uploads to gRPC streams and handles Instagram media fetches.</p>
+        <h3>Media gateway <span class="codename">Poppy</span></h3>
+        <p>Bridges HTTP uploads to gRPC streams and handles Instagram media fetches.</p>
         <div class="tech">Go · gRPC · protobuf</div>
         <span class="more">Read more →</span>
       </a>
       <a class="card" href="tortuga.html">
-        <h3>Tortuga <span class="tag">media</span></h3>
+        <h3>Image service <span class="codename">Tortuga</span></h3>
         <p>Streaming image ingestion. Validates and writes three size variants concurrently.</p>
         <div class="tech">Go · gRPC · libvips</div>
         <span class="more">Read more →</span>
@@ -181,15 +181,15 @@
   <section class="wrap">
     <div class="note">
       <p><strong>About this site.</strong> I'm building inkedOut as a business, so the code is private
-      for now. This site is here so anyone evaluating my work can see how I build. If you'd like to
-      look at the source or walk through it, see <a href="reviewers.html">For reviewers</a>.</p>
+      for now. This site is here so anyone evaluating my work can see how I build. If you're not sure
+      where to start, see <a href="reviewers.html">For reviewers</a>.</p>
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>inkedOut — engineering portfolio. Source is private; code walkthroughs available on request.</p>
+    <p>inkedOut — engineering portfolio. Source is private.</p>
     <p class="muted">© 2026 · <a href="mailto:josh.buchanan00@gmail.com">josh.buchanan00@gmail.com</a></p>
   </div>
 </footer>
