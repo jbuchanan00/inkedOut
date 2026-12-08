@@ -15,7 +15,7 @@ deployed, and what I'd do differently.
 
 **🌐 View the site:** open `index.html`, or visit the published GitHub Pages site.
 
-**🎬 See it in action:** [demo.html](demo.html) — a short screen recording of the app in use.
+**🎬 See it in action:** [https://jbuchanan00.github.io/inkedOut/demo.html](demo.html) — a short screen recording of the app in use.
 
 ---
 
