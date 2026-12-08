@@ -13,7 +13,7 @@ deployed, and what I'd do differently.
 > **AI disclosure.** This documentation was generated with AI assistance from my own notes and
 > codebase, then reviewed by me. The inkedOut system and its code are my own work.
 
-**🌐 View the site:** open `index.html`, or visit the published GitHub Pages site.
+**🌐 View the site:** open `index.html`, or visit the published [GitHub Pages](https://jbuchanan00.github.io/inkedOut/index.html) site.
 
 **🎬 See it in action:** [demo.html](https://jbuchanan00.github.io/inkedOut/demo.html) — a short screen recording of the app in use.
 
